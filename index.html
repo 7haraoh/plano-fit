@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#10151B">
+<title>Plano Fit — Treino & Dieta</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root{
+    --bg:#EEF1F4; --surface:#FFFFFF; --surface2:#E4E9ED; --line:#D5DCE2;
+    --ink:#16202B; --ink2:#485664; --ink3:#66747F;
+    --accent:#B0430F; --accent-soft:#F6E3D8; --on-accent:#FFFFFF;
+    --ok:#22754A; --ok-soft:#DDF0E5; --warn:#8A6217; --warn-soft:#F5EBD3; --bad:#A93226; --bad-soft:#F6DEDB;
+    --shadow:0 1px 3px rgba(22,32,43,.08);
+    --r:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10151B; --surface:#1A212B; --surface2:#242E39; --line:#2C3641;
+      --ink:#EAF0F5; --ink2:#A7B4C0; --ink3:#8494A3;
+      --accent:#F0763B; --accent-soft:#3A2417; --on-accent:#16202B;
+      --ok:#4CB57F; --ok-soft:#173226; --warn:#D8A544; --warn-soft:#332A14; --bad:#E0645A; --bad-soft:#391D1B;
+      --shadow:0 1px 3px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"]{
+    --bg:#EEF1F4; --surface:#FFFFFF; --surface2:#E4E9ED; --line:#D5DCE2;
+    --ink:#16202B; --ink2:#485664; --ink3:#66747F;
+    --accent:#B0430F; --accent-soft:#F6E3D8; --on-accent:#FFFFFF;
+    --ok:#22754A; --ok-soft:#DDF0E5; --warn:#8A6217; --warn-soft:#F5EBD3; --bad:#A93226; --bad-soft:#F6DEDB;
+    --shadow:0 1px 3px rgba(22,32,43,.08);
+  }
+  :root[data-theme="dark"]{
+    --bg:#10151B; --surface:#1A212B; --surface2:#242E39; --line:#2C3641;
+    --ink:#EAF0F5; --ink2:#A7B4C0; --ink3:#8494A3;
+    --accent:#F0763B; --accent-soft:#3A2417; --on-accent:#16202B;
+    --ok:#4CB57F; --ok-soft:#173226; --warn:#D8A544; --warn-soft:#332A14; --bad:#E0645A; --bad-soft:#391D1B;
+    --shadow:0 1px 3px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  html{height:-webkit-fill-available}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-size:16px; line-height:1.45;
+    -webkit-tap-highlight-color:transparent;
+    min-height:100vh; min-height:-webkit-fill-available;
+    overscroll-behavior-y:none;
+  }
+  #app{max-width:480px;margin:0 auto;min-height:100vh;min-height:-webkit-fill-available;min-height:100dvh;position:relative;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  #app.timer-on{padding-bottom:calc(142px + env(safe-area-inset-bottom))}
+  button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer}
+  input,select,textarea{font:inherit;color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+  input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .inval{border-color:var(--bad)!important;background:var(--bad-soft)!important}
+  a{color:var(--accent)}
+
+  /* ---------- top bar ---------- */
+  #topbar{display:flex;align-items:center;gap:10px;padding:16px 16px 8px}
+  #topbar .tt{flex:1;min-width:0}
+  #topbar h1{font-size:17px;font-weight:800;margin:0;letter-spacing:-.2px}
+  #topbar .sub{font-size:12px;color:var(--ink3);margin-top:1px}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--surface2);color:var(--ink2);white-space:nowrap}
+  .chip.accent{background:var(--accent-soft);color:var(--accent)}
+  .iconbtn{width:38px;height:38px;border-radius:11px;background:var(--surface);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;color:var(--ink2);flex:none}
+
+  /* ---------- layout ---------- */
+  main{padding:6px 14px 12px;display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 15px}
+  .card h2{font-size:15px;font-weight:800;margin:0 0 4px}
+  .eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:5px}
+  .eyebrow.accent{color:var(--accent)}
+  .muted{color:var(--ink2);font-size:13.5px}
+  .tiny{color:var(--ink3);font-size:12px}
+  .row{display:flex;align-items:center;gap:10px}
+  .grow{flex:1;min-width:0}
+  .num{font-variant-numeric:tabular-nums}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:700;padding:10px 15px;border-radius:11px;background:var(--surface2);color:var(--ink)}
+  .btn.primary{background:var(--accent);color:var(--on-accent)}
+  .btn.small{padding:6px 11px;font-size:13px;border-radius:9px;min-height:36px}
+  .btn.ghost{background:transparent;color:var(--accent);padding:6px 8px}
+  .btn:active{transform:scale(.97)}
+
+  /* ---------- semáforo ---------- */
+  .sem{border-left:4px solid var(--line);padding-left:11px}
+  .sem.ok{border-color:var(--ok)} .sem.warn{border-color:var(--warn)} .sem.bad{border-color:var(--bad)}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
+  .pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.bad{background:var(--bad-soft);color:var(--bad)}
+
+  /* ---------- dor chips ---------- */
+  .dorchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .dorchips button{width:34px;height:34px;border-radius:9px;background:var(--surface2);font-weight:700;font-size:14px;color:var(--ink2)}
+  .dorchips button.sel-ok{background:var(--ok);color:#fff}
+  .dorchips button.sel-warn{background:var(--warn);color:#fff}
+  .dorchips button.sel-bad{background:var(--bad);color:#fff}
+
+  /* ---------- treino ---------- */
+  .daysel{display:flex;gap:6px;overflow-x:auto;padding:2px 14px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .daysel::-webkit-scrollbar{display:none}
+  .daysel button{flex:none;padding:8px 12px;border-radius:11px;background:var(--surface);box-shadow:var(--shadow);font-size:12.5px;font-weight:700;color:var(--ink2);display:flex;flex-direction:column;align-items:center;gap:1px;min-width:64px}
+  .daysel button .d{font-size:15px;font-weight:800;color:var(--ink)}
+  .daysel button.on{background:var(--accent);color:var(--on-accent)}
+  .daysel button.on .d{color:var(--on-accent)}
+  .daysel button.today::after{content:"hoje";font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+
+  .ex{padding:0}
+  .ex .head{display:flex;align-items:center;gap:11px;padding:13px 14px;width:100%;text-align:left}
+  .check{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;color:transparent;transition:background .15s;position:relative}
+  .check::after{content:"";position:absolute;inset:-9px;border-radius:50%}
+  .check.done{background:var(--ok);border-color:var(--ok);color:#fff}
+  .ex .nm{font-weight:700;font-size:14.5px;line-height:1.25}
+  .ex .nm.done{text-decoration:line-through;color:var(--ink3)}
+  .ex .sr{font-size:12.5px;color:var(--ink3);margin-top:1px}
+  .ex .body{padding:2px 14px 14px;display:flex;flex-direction:column;gap:11px;border-top:1px dashed var(--line);margin-top:0;padding-top:11px}
+  .ex ul{margin:4px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink2);display:flex;flex-direction:column;gap:4px}
+  .subs{display:flex;flex-direction:column;gap:7px;margin-top:5px}
+  .subs .s{background:var(--surface2);border-radius:10px;padding:8px 11px;font-size:13.5px}
+  .subs .s b{display:block;font-size:13.5px}
+  .subs .s span{color:var(--ink2);font-size:12.5px}
+  .carga{width:76px;text-align:center;padding:7px 8px}
+  .lock{opacity:.55}
+  .badge2{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+  .chev{color:var(--ink3);flex:none;transition:transform .15s;width:38px;height:38px;display:flex;align-items:center;justify-content:center;margin:-6px -8px -6px -4px}
+  .open .chev{transform:rotate(180deg)}
+  .progressbar{height:6px;border-radius:999px;background:var(--surface2);overflow:hidden}
+  .progressbar i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .2s}
+
+  /* ---------- dieta ---------- */
+  .food{padding:9px 0;border-top:1px solid var(--line)}
+  .food:first-of-type{border-top:none}
+  .food .fr{display:flex;align-items:baseline;gap:8px}
+  .food .fi{flex:1;font-size:14px;font-weight:600}
+  .food .fk{font-size:12px;color:var(--ink3);white-space:nowrap}
+  .food .tr{font-size:12.5px;font-weight:700;color:var(--accent);padding:8px 0 4px;min-height:34px}
+  .food .subs{margin-top:7px}
+  .mealdone .fi{color:var(--ink3)}
+  .agora{box-shadow:0 0 0 2px var(--accent), var(--shadow)}
+
+  /* ---------- água ---------- */
+  .agua{display:flex;align-items:center;gap:12px}
+  .agua .ctl{width:40px;height:40px;border-radius:12px;background:var(--surface2);font-size:22px;font-weight:700;color:var(--ink2);flex:none}
+  .agua .lvl{flex:1;text-align:center}
+  .agua .lvl b{font-size:22px;font-weight:800}
+
+  /* ---------- progresso ---------- */
+  .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{background:var(--surface2);border-radius:11px;padding:10px 12px}
+  .stat b{font-size:20px;font-weight:800;display:block}
+  .stat span{font-size:11.5px;color:var(--ink3)}
+  .quickadd{display:flex;gap:8px}
+  .quickadd input{flex:1;min-width:0}
+  table.hist{width:100%;border-collapse:collapse;font-size:13px}
+  table.hist td{padding:6px 4px;border-top:1px solid var(--line);color:var(--ink2)}
+  table.hist td:last-child{text-align:right;font-weight:700;color:var(--ink)}
+  .chartwrap{overflow-x:auto}
+
+  /* ---------- tabs ---------- */
+  #tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--surface);border-top:1px solid var(--line);display:flex;padding:6px 8px calc(8px + env(safe-area-inset-bottom));z-index:40}
+  #tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:700;color:var(--ink3);padding:5px 0;border-radius:10px}
+  #tabs button.on{color:var(--accent)}
+  #tabs svg{width:22px;height:22px}
+
+  /* ---------- timer pill ---------- */
+  #timerPill{position:fixed;bottom:calc(78px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:800;font-size:15px;padding:9px 18px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:50}
+  #timerPill[hidden]{display:none}
+  .timerbtns{display:flex;gap:6px}
+
+  /* ---------- overlay ---------- */
+  #overlay{position:fixed;inset:0;background:rgba(10,14,18,.55);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+  #overlay[hidden]{display:none}
+  #overlay .sheet{background:var(--surface);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:88vh;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:13px}
+  .field label{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin-bottom:5px}
+  .field input,.field select{width:100%}
+  hr{border:none;border-top:1px solid var(--line);margin:2px 0}
+
+  details.help{background:var(--surface2);border-radius:11px;padding:10px 12px}
+  details.help summary{font-size:13px;font-weight:700;color:var(--ink2);cursor:pointer;list-style:none;display:flex;align-items:center;gap:7px}
+  details.help summary::-webkit-details-marker{display:none}
+  details.help[open] summary{margin-bottom:8px}
+  details.help .b{font-size:13px;color:var(--ink2);display:flex;flex-direction:column;gap:6px}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header id="topbar">
+    <div class="tt">
+      <h1 id="tbTitle">Plano Fit</h1>
+      <div class="sub" id="tbSub"></div>
+    </div>
+    <span class="chip accent" id="tbFase"></span>
+    <button class="iconbtn" id="btnCfg" aria-label="Configurações" onclick="openConfig()">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2Z"/></svg>
+    </button>
+  </header>
+  <main id="view"></main>
+  <nav id="tabs" aria-label="Navegação">
+    <button data-tab="hoje" onclick="setTab('hoje')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Hoje</button>
+    <button data-tab="treino" onclick="setTab('treino')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h3M19 12h3"/><rect x="5" y="8" width="3" height="8" rx="1"/><rect x="16" y="8" width="3" height="8" rx="1"/><path d="M8 12h8"/></svg>Treino</button>
+    <button data-tab="dieta" onclick="setTab('dieta')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v7a2 2 0 0 0 2 2v9M11 3v6M7 3v6M17 3c-2 2-2.5 5-2.5 8H17v10"/></svg>Dieta</button>
+    <button data-tab="progresso" onclick="setTab('progresso')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 14l4-4 3 3 5-6"/></svg>Progresso</button>
+  </nav>
+  <div id="timerPill" role="status" aria-live="polite" hidden></div>
+  <div id="overlay" hidden></div>
+</div>
+
+<script>
+'use strict';
+/* ================= DADOS (gerados) ================= */
+const DB = {"dias":[{"dia":1,"titulo":"Inferior A — quadríceps e glúteos","exercicios":[{"nome":"Leg press 45°","series":"4x12-15","musculos":"Quadríceps, glúteos","dicas":["Apoie os pés na largura dos ombros, na parte média da plataforma","Desça controlando até o joelho formar uns 90°, sem tirar o quadril do banco","Empurre pelo calcanhar e não trave totalmente o joelho no topo","Mantenha a lombar apoiada no encosto o tempo todo"],"erros":["Descer demais e arredondar a lombar (quadril sai do banco)","Travar e estalar o joelho na extensão","Apoiar só a ponta do pé e sobrecarregar o joelho"],"substituicoes":[{"nome":"Agachamento no Smith","obs":"Bom substituto guiado e estável, baixo impacto"},{"nome":"Agachamento goblet com halter (pegada neutra)","obs":"Halter na vertical junto ao peito, poupa o punho"},{"nome":"Agachamento livre em casa (peso do corpo ou mochila)","obs":"Controle a descida, sem salto na subida"}],"videoQuery":"leg press 45 graus execução correta iniciante","fase":"1"},{"nome":"Cadeira extensora","series":"3x12-15","musculos":"Quadríceps","dicas":["Ajuste o encosto pra o joelho ficar alinhado com o eixo da máquina","Estenda o joelho de forma controlada e segure 1 segundo no topo","Desça devagar, sem deixar o peso cair","Mantenha as costas apoiadas e evite dar solavanco"],"erros":["Balançar o tronco pra ajudar a subir o peso","Descida rápida sem controle","Hiperestender e forçar demais o joelho no topo"],"substituicoes":[{"nome":"Extensão de joelho com caneleira","obs":"Sentado numa cadeira alta, ótimo pra casa"},{"nome":"Agachamento com pausa (foco no quadríceps)","obs":"Baixo impacto, controle a descida"},{"nome":"Leg press com pés baixos na plataforma","obs":"Puxa mais o quadríceps, cuidado com o joelho"}],"videoQuery":"cadeira extensora execução correta joelho","fase":"1"},{"nome":"Agachamento hack (hack squat)","series":"3x10-12","musculos":"Quadríceps, glúteos","dicas":["Encoste bem as costas e os ombros no apoio da máquina","Pés na largura dos ombros, desça até uns 90° de joelho","Empurre pelo meio do pé e calcanhar, abdômen firme","Não trave o joelho lá em cima, mantenha a tensão"],"erros":["Descer com o calcanhar saindo do apoio","Deixar o joelho cair pra dentro","Arredondar a lombar no fundo do movimento"],"substituicoes":[{"nome":"Agachamento no Smith","obs":"Alternativa guiada e estável se não tiver o hack"},{"nome":"Leg press 45°","obs":"Trabalha os mesmos músculos com apoio de costas"},{"nome":"Agachamento goblet com halter","obs":"Halter na vertical junto ao peito, poupa o punho"}],"videoQuery":"hack squat agachamento hack máquina execução","fase":"2"},{"nome":"Cadeira abdutora","series":"3x15-20","musculos":"Glúteo médio","dicas":["Sente com a coluna apoiada e o abdômen firme","Abra as pernas empurrando com a parte de fora do joelho","Segure 1 segundo na abertura máxima e volte devagar","Incline levemente o tronco à frente pra pegar mais glúteo"],"erros":["Usar impulso e voltar o peso rápido","Amplitude curta, sem abrir de verdade","Contrair pescoço e ombro em vez do glúteo"],"substituicoes":[{"nome":"Abdução com mini band (faixa)","obs":"Ótimo pra casa, faixa acima dos joelhos"},{"nome":"Abdução no cabo (tornozeleira)","obs":"Uma perna por vez, controle a volta"},{"nome":"Abdução deitado de lado","obs":"Peso do corpo, bom pra ativar glúteo em casa"}],"videoQuery":"cadeira abdutora glúteo médio execução","fase":"1"},{"nome":"Afundo (avanço) no Smith","series":"3x10-12 por perna","musculos":"Quadríceps, glúteos","dicas":["Barra do Smith apoiada no trapézio, uma perna à frente","Desça o joelho de trás em direção ao chão, tronco ereto","Empurre pelo calcanhar da perna da frente pra subir","A barra guiada dá estabilidade e mantém o baixo impacto"],"erros":["Passo muito curto sobrecarregando o joelho da frente","Jogar o corpo pra frente e perder o equilíbrio","Bater o joelho de trás no chão com força"],"substituicoes":[{"nome":"Afundo com halteres (pegada neutra)","obs":"Halteres ao lado do corpo, punho firme e neutro"},{"nome":"Búlgaro apoiado no banco","obs":"Pé de trás no banco, controle e sem salto"},{"nome":"Afundo estático em casa","obs":"Peso do corpo, foco no controle e equilíbrio"}],"videoQuery":"afundo avanço no smith máquina execução","fase":"2"},{"nome":"Panturrilha em pé na máquina","series":"4x15-20","musculos":"Panturrilhas","dicas":["Apoie a ponta do pé na plataforma, calcanhar livre","Suba o máximo na ponta do pé e segure 1 segundo lá em cima","Desça devagar sentindo o alongamento da panturrilha","Mantenha o joelho estendido, mas sem travar"],"erros":["Fazer repetição saltitada sem controle","Amplitude curta, sem descer o calcanhar","Flexionar muito o joelho e tirar a panturrilha"],"substituicoes":[{"nome":"Panturrilha no leg press","obs":"Empurre a plataforma com a ponta dos pés"},{"nome":"Panturrilha em pé com halteres (pegada neutra)","obs":"Halteres ao lado do corpo, punho neutro e firme"},{"nome":"Panturrilha no degrau em casa","obs":"Peso do corpo, segure num apoio pro equilíbrio"}],"videoQuery":"panturrilha em pé máquina execução amplitude","fase":"1"}]},{"dia":2,"titulo":"Superior Empurrar — peito, ombro e tríceps","exercicios":[{"nome":"Supino reto com halteres (pegada neutra)","series":"4x10-12","musculos":"Peito, tríceps","dicas":["Deite no banco com halteres na pegada neutra (palmas viradas uma pra outra), poupa o punho","Desça os halteres na linha do peito, cotovelos a uns 45° do corpo","Suba empurrando e aproximando levemente os halteres, sem bater","Mantenha o punho firme e alinhado com o antebraço o tempo todo"],"erros":["Abrir demais o cotovelo (90°) e forçar o ombro","Deixar o punho dobrar pra trás com a carga","Descer rápido e quicar o peso no peito"],"substituicoes":[{"nome":"Supino na máquina (chest press)","obs":"Pegada neutra, ótimo pra poupar punho e ombro"},{"nome":"Crossover ou voador no cabo","obs":"Tensão contínua no peito, punho neutro"},{"nome":"Flexão apoiando em halteres (punho neutro)","obs":"Segure os halteres no chão pra não apoiar a palma"}],"videoQuery":"supino com halteres pegada neutra execução peito","fase":"1"},{"nome":"Supino inclinado na máquina","series":"3x10-12","musculos":"Peito superior, ombro","dicas":["Ajuste o banco pra pegar a parte de cima do peito","Escolha a pegada neutra da máquina, se tiver, punho alinhado","Empurre até quase estender e volte controlando","Os cotovelos acompanham a barra, sem travar no fim"],"erros":["Subir o quadril do banco pra empurrar mais peso","Amplitude curta, sem descer direito","Travar o cotovelo com força no topo"],"substituicoes":[{"nome":"Supino inclinado com halteres (pegada neutra)","obs":"Palmas viradas uma pra outra, poupa o punho"},{"nome":"Crossover inclinado no cabo (de baixo pra cima)","obs":"Foca o peito superior, punho neutro"},{"nome":"Flexão com mãos elevadas no banco (apoio em halteres)","obs":"Punho neutro nos halteres, sem palma no chão"}],"videoQuery":"supino inclinado máquina execução peito superior","fase":"1"},{"nome":"Desenvolvimento de ombros na máquina","series":"3x10-12","musculos":"Ombros, tríceps","dicas":["Ajuste o banco pra as pegadas ficarem na altura dos ombros","Use a pegada neutra se a máquina permitir, punho alinhado","Empurre pra cima sem travar o cotovelo no topo","Mantenha a lombar apoiada e o abdômen firme"],"erros":["Arquear muito a lombar pra ajudar","Subir os ombros (trapézio) junto no esforço","Descer pouco, sem trabalhar a amplitude"],"substituicoes":[{"nome":"Desenvolvimento com halteres (pegada neutra)","obs":"Palmas viradas uma pra outra, poupa o punho"},{"nome":"Desenvolvimento Arnold leve","obs":"Rotação suave, cuidado pra não forçar o punho"},{"nome":"Elevação frontal e lateral com halteres","obs":"Alternativa em casa, punho neutro e firme"}],"videoQuery":"desenvolvimento de ombro máquina execução","fase":"1"},{"nome":"Elevação lateral com halteres","series":"4x12-15","musculos":"Ombro (deltoide lateral)","dicas":["Halteres ao lado do corpo, cotovelo levemente flexionado","Suba até a linha dos ombros, liderando com o cotovelo","Punho neutro e firme, sem deixar cair pra trás","Desça devagar, sem usar impulso do tronco"],"erros":["Jogar o corpo e usar balanço pra subir","Subir acima da linha do ombro forçando o trapézio","Punho dobrado ou girado, tensionando o antebraço"],"substituicoes":[{"nome":"Elevação lateral no cabo","obs":"Tensão contínua, punho neutro e firme"},{"nome":"Elevação lateral na máquina","obs":"Apoio no cotovelo, tira a carga do punho"},{"nome":"Elevação lateral com faixa ou garrafas em casa","obs":"Carga leve, foco na execução"}],"videoQuery":"elevação lateral halteres execução ombro","fase":"1"},{"nome":"Voador na máquina (peck deck)","series":"3x12-15","musculos":"Peito","dicas":["Ajuste o banco pra os braços ficarem na linha do peito","Apoie o antebraço nos apoios (não force a palma) e junte à frente","Segure 1 segundo na contração e volte controlando","Mantenha o peito estufado e os ombros pra trás"],"erros":["Voltar o peso rápido e perder a tensão","Encolher os ombros durante o movimento","Amplitude exagerada abrindo demais atrás"],"substituicoes":[{"nome":"Crossover no cabo","obs":"Cruze as mãos à frente, punho neutro"},{"nome":"Crucifixo com halteres no banco","obs":"Pegada neutra, cotovelo semiflexionado"},{"nome":"Crucifixo com faixa em casa","obs":"Prenda a faixa atrás e junte as mãos à frente"}],"videoQuery":"voador peck deck máquina execução peito","fase":"1"},{"nome":"Tríceps na polia com corda","series":"4x12-15","musculos":"Tríceps","dicas":["Use a corda (pegada neutra) pra poupar o punho, nada de barra reta","Cotovelos colados no corpo, só o antebraço se move","Estenda e abra a corda no final, segurando 1 segundo","Volte controlando, sem deixar o cotovelo abrir"],"erros":["Usar barra reta que força a extensão do punho","Afastar o cotovelo do corpo e virar remada","Jogar o tronco pra empurrar o peso"],"substituicoes":[{"nome":"Tríceps coice com halter (pegada neutra)","obs":"Punho neutro e firme, cotovelo alto"},{"nome":"Tríceps testa com halteres (pegada neutra)","obs":"Palmas viradas uma pra outra, poupa o punho"},{"nome":"Mergulho no banco assistido","obs":"Baixo impacto; se doer o punho, prefira a polia"}],"videoQuery":"tríceps corda polia execução cotovelo","fase":"1"}]},{"dia":3,"titulo":"Cardio zona 2 + core","exercicios":[{"nome":"Bike ergométrica em zona 2","series":"35-40min","musculos":"Cardio, pernas","dicas":["Ritmo de conversa: dá pra falar frases sem perder o fôlego","Mire uns 60-70% da FC máxima, respiração controlada","Ajuste o banco pra o joelho ficar levemente flexionado embaixo","Cadência constante, sem picos — a ideia é queimar gordura"],"erros":["Ir forte demais e sair da zona 2 (vira anaeróbio)","Banco muito baixo sobrecarregando o joelho","Apoiar muito peso nos punhos no guidão"],"substituicoes":[{"nome":"Elíptico","obs":"Baixo impacto, ótimo pra zona 2 sem forçar o joelho"},{"nome":"Esteira inclinada (caminhada)","obs":"Inclinação alta e ritmo de caminhada, sem correr"},{"nome":"Transport (simulador de caminhada)","obs":"Baixo impacto, mantenha o ritmo constante"}],"videoQuery":"treino zona 2 bike ergométrica queima de gordura","fase":"1"},{"nome":"Prancha no antebraço","series":"3x30-45seg","musculos":"Core, abdômen","dicas":["Apoie nos antebraços (nunca na palma), cotovelo embaixo do ombro","Corpo em linha reta: não deixe o quadril subir nem cair","Contraia abdômen e glúteo, respiração contínua","Olhe pro chão pra manter o pescoço neutro"],"erros":["Apoiar na palma da mão e forçar o punho","Quadril alto (vira um V) ou lombar afundando","Prender a respiração"],"substituicoes":[{"nome":"Prancha com joelhos apoiados","obs":"Versão mais leve, mantenha o antebraço no chão"},{"nome":"Prancha com antebraço no banco","obs":"Apoie o antebraço no banco pra facilitar"},{"nome":"Abdominal na máquina","obs":"Se o ombro reclamar, troque pela máquina de core"}],"videoQuery":"prancha isométrica antebraço execução correta","fase":"1"},{"nome":"Prancha lateral","series":"3x20-30seg cada lado","musculos":"Oblíquos, core","dicas":["Apoie no antebraço, cotovelo embaixo do ombro","Empilhe os pés e suba o quadril formando uma linha reta","Contraia o oblíquo e não deixe o quadril cair","Respire normalmente durante a isometria"],"erros":["Apoiar na palma e torcer o punho","Deixar o quadril despencar","Rodar o tronco pra frente perdendo o alinhamento"],"substituicoes":[{"nome":"Prancha lateral com joelho apoiado","obs":"Versão mais fácil, mantenha o antebraço no chão"},{"nome":"Lenhador (rotação) no cabo","obs":"Trabalha o oblíquo em pé, punho neutro"},{"nome":"Prancha lateral com antebraço no banco","obs":"Antebraço no banco reduz a dificuldade"}],"videoQuery":"prancha lateral execução oblíquo iniciante","fase":"1"},{"nome":"Abdominal na máquina (crunch)","series":"3x15-20","musculos":"Abdômen (reto)","dicas":["Ajuste o apoio no peito e segure as pegadas sem forçar o punho","Encurte a distância entre costela e quadril (não puxe com o braço)","Contraia o abdômen e segure 1 segundo na flexão","Volte controlando, sem soltar o peso de vez"],"erros":["Puxar com os braços ou pescoço em vez do abdômen","Voltar rápido sem controlar a fase negativa","Prender a respiração no esforço"],"substituicoes":[{"nome":"Abdominal no solo (crunch)","obs":"Mãos no peito, sobe a escápula do chão"},{"nome":"Abdominal no cabo ajoelhado","obs":"Puxe pela corda, punho neutro, curve o tronco"},{"nome":"Dead bug (inseto morto)","obs":"Baixo impacto, ótimo pra lombar e core"}],"videoQuery":"abdominal máquina crunch execução correta","fase":"1"},{"nome":"Dead bug (inseto morto)","series":"3x10-12 por lado","musculos":"Core profundo, abdômen","dicas":["Deite de barriga pra cima, braços apontando pro teto e joelhos a 90°","Estenda o braço e a perna opostos, sem encostar no chão","Mantenha a lombar colada no chão o tempo todo","Movimento lento e controlado, expirando na extensão"],"erros":["Deixar a lombar arquear e descolar do chão","Fazer rápido demais, perdendo o controle","Prender a respiração"],"substituicoes":[{"nome":"Prancha no antebraço","obs":"Isometria de core, sem apoio na palma"},{"nome":"Abdominal infra (elevação de pernas deitado)","obs":"Controle a descida sem arquear a lombar"},{"nome":"Bird dog (quatro apoios)","obs":"Se doer o punho, apoie o antebraço ou pule este"}],"videoQuery":"dead bug inseto morto exercício core execução","fase":"1"},{"nome":"Elevação de joelhos na cadeira romana","series":"3x12-15","musculos":"Abdômen inferior, core","dicas":["Apoie os antebraços nos apoios (sem apoiar a palma), costas no encosto","Suba os joelhos em direção ao peito contraindo o abdômen","Desça devagar, sem balançar as pernas","Evite usar impulso — o abdômen que faz o trabalho"],"erros":["Balançar o corpo pra ganhar impulso","Só levantar a perna sem enrolar o quadril","Descer as pernas de forma descontrolada"],"substituicoes":[{"nome":"Elevação de pernas deitado no solo","obs":"Baixo impacto, mãos sob o quadril, lombar apoiada"},{"nome":"Joelho ao peito sentado no banco","obs":"Segure no banco, punho neutro, puxe os joelhos"},{"nome":"Abdominal infra com pernas semiflexionadas","obs":"Controle a descida, sem arquear a lombar"}],"videoQuery":"elevação de joelhos cadeira romana abdominal execução","fase":"1"}]},{"dia":4,"titulo":"Superior Puxar — costas e bíceps","exercicios":[{"nome":"Puxada alta com pegada neutra (triângulo) e straps","series":"4x10-12","musculos":"Dorsais, costas","dicas":["Use o triângulo (pegada neutra) e straps pra tirar a força do punho e antebraço","Puxe com os cotovelos pra baixo, levando o triângulo ao peito","Estufe o peito e junte as escápulas embaixo","Suba controlando, sentindo o dorsal alongar"],"erros":["Puxar com a força do antebraço e punho em vez das costas","Jogar o tronco muito pra trás pra roubar","Soltar o peso rápido na subida"],"substituicoes":[{"nome":"Puxada na máquina (pegada neutra)","obs":"Apoio no peito, straps ajudam a poupar o punho"},{"nome":"Pullover na polia (braços quase estendidos)","obs":"Foco no dorsal, punho neutro com straps"},{"nome":"Puxada com faixa elástica em casa","obs":"Prenda a faixa no alto, pegada neutra"}],"videoQuery":"puxada alta pegada neutra triângulo com straps costas","fase":"1"},{"nome":"Remada sentada na máquina (pegada neutra)","series":"4x10-12","musculos":"Costas, dorsais","dicas":["Pegada neutra e straps se precisar, punho firme e alinhado","Puxe levando os cotovelos pra trás, juntando as escápulas","Peito apoiado ou tronco firme, sem balançar","Segure 1 segundo na contração e volte alongando as costas"],"erros":["Curvar as costas e puxar com o punho","Usar impulso do tronco pra trás","Amplitude curta, sem juntar as escápulas"],"substituicoes":[{"nome":"Remada baixa no cabo (triângulo)","obs":"Pegada neutra mais straps, tronco firme"},{"nome":"Remada curvada com halteres (pegada neutra)","obs":"Punho neutro, apoie uma mão no banco se precisar"},{"nome":"Remada com faixa elástica em casa","obs":"Sentado, puxe com pegada neutra"}],"videoQuery":"remada sentada máquina pegada neutra costas execução","fase":"1"},{"nome":"Remada curvada com halteres (pegada neutra) e straps","series":"3x10-12","musculos":"Costas, dorsais","dicas":["Incline o tronco à frente com a lombar reta (quadril pra trás)","Halteres na pegada neutra e straps pra segurar sem forçar o punho","Puxe os halteres na direção da cintura, cotovelos rentes ao corpo","Segure a contração e desça controlando"],"erros":["Arredondar a lombar (risco de lesão)","Puxar com o bíceps e punho em vez das costas","Ficar muito ereto e perder o ângulo da remada"],"substituicoes":[{"nome":"Remada serrote unilateral no banco","obs":"Apoie joelho e mão no banco, pegada neutra"},{"nome":"Remada na máquina apoiada no peito","obs":"Tira a lombar da jogada, punho neutro"},{"nome":"Remada com faixa em casa","obs":"Pise na faixa e puxe com pegada neutra"}],"videoQuery":"remada curvada halteres pegada neutra execução costas","fase":"1"},{"nome":"Pullover na polia alta (com straps)","series":"3x12-15","musculos":"Dorsais, serrátil","dicas":["Use a corda ou barra com straps, punho firme e neutro","Braços quase estendidos, puxe a partir do dorsal até a coxa","Tronco levemente inclinado à frente, abdômen firme","Volte controlando, sentindo o alongamento do dorsal"],"erros":["Flexionar muito o cotovelo (vira puxada)","Usar o punho e antebraço pra puxar","Balançar o tronco pra ajudar"],"substituicoes":[{"nome":"Pullover com halter no banco (pegada neutra)","obs":"Segure um halter com as duas mãos, punho neutro"},{"nome":"Pulldown de braço estendido na máquina","obs":"Se tiver, foca o dorsal sem forçar o punho"},{"nome":"Pullover com faixa em casa","obs":"Prenda no alto e puxe com braços estendidos"}],"videoQuery":"pullover na polia alta corda dorsal execução","fase":"1"},{"nome":"Rosca martelo com halteres","series":"4x10-12","musculos":"Bíceps, braquial","dicas":["Pegada neutra (martelo) é a mais amiga do punho, palmas viradas pra dentro","Cotovelos colados ao corpo, suba só o antebraço","Punho firme e alinhado, sem dobrar pra trás com a carga","Desça controlando até quase estender"],"erros":["Balançar o corpo pra subir o peso","Abrir o cotovelo pra frente","Dobrar o punho e tensionar o antebraço inflamado"],"substituicoes":[{"nome":"Rosca martelo no cabo com corda","obs":"Tensão contínua, pegada neutra poupa o punho"},{"nome":"Rosca neutra na máquina (se houver)","obs":"Apoio do cotovelo, punho alinhado"},{"nome":"Rosca martelo com faixa em casa","obs":"Pise na faixa, pegada neutra e controle"}],"videoQuery":"rosca martelo halteres execução bíceps braquial","fase":"1"},{"nome":"Face pull na polia","series":"3x15-20","musculos":"Deltoide posterior, trapézio","dicas":["Polia na altura do rosto, use a corda com pegada neutra","Puxe a corda em direção à testa, abrindo as mãos ao lado da cabeça","Cotovelos altos, junte as escápulas atrás","Movimento controlado, sem impulso — é músculo pequeno"],"erros":["Usar carga alta demais e roubar com o tronco","Baixar os cotovelos (vira remada)","Forçar o punho em vez de abrir os ombros"],"substituicoes":[{"nome":"Crucifixo inverso na máquina (peck deck invertido)","obs":"Apoio no peito, punho neutro, foca posterior de ombro"},{"nome":"Crucifixo inverso com halteres","obs":"Tronco inclinado, punho neutro e firme"},{"nome":"Face pull com faixa em casa","obs":"Prenda a faixa na altura do rosto e puxe"}],"videoQuery":"face pull polia corda execução ombro posterior","fase":"1"}]},{"dia":5,"titulo":"Inferior B — posterior e glúteo","exercicios":[{"nome":"Stiff com halteres (pegada neutra)","series":"4x10-12","musculos":"Posterior de coxa, glúteos","dicas":["Halteres na pegada neutra ao lado das coxas, use straps se o punho reclamar","Empurre o quadril pra trás mantendo a lombar reta (dobradiça de quadril)","Desça os halteres rentes às pernas até sentir o posterior alongar","Suba contraindo o glúteo, sem arredondar as costas"],"erros":["Arredondar a lombar durante a descida","Transformar em agachamento (dobrar muito o joelho)","Descer além da mobilidade e perder a lombar reta"],"substituicoes":[{"nome":"Stiff na barra guiada (Smith)","obs":"Mais estável; use straps pra poupar o punho"},{"nome":"Terra romeno na máquina (se houver)","obs":"Apoio reduz a carga no punho e na lombar"},{"nome":"Stiff com faixa em casa","obs":"Pise na faixa, foque na dobradiça de quadril"}],"videoQuery":"stiff com halteres posterior de coxa dobradiça de quadril","fase":"1"},{"nome":"Mesa flexora (flexora deitada)","series":"4x10-12","musculos":"Posterior de coxa","dicas":["Ajuste o rolo logo acima do calcanhar","Flexione o joelho levando o calcanhar ao glúteo, contraindo","Segure 1 segundo no topo e desça controlando","Quadril colado no banco, sem levantar pra ajudar"],"erros":["Levantar o quadril do banco pra puxar mais peso","Descer o peso rápido sem controle","Amplitude curta, sem flexionar direito"],"substituicoes":[{"nome":"Cadeira flexora (sentada)","obs":"Mesma função, sentado; ótimo se não tiver a mesa"},{"nome":"Flexora com caneleira em casa","obs":"Deitado, flexione o joelho com a caneleira"},{"nome":"Curl nórdico assistido","obs":"Baixo impacto, controle a fase negativa"}],"videoQuery":"mesa flexora deitada posterior coxa execução","fase":"1"},{"nome":"Elevação pélvica (hip thrust) com barra","series":"4x10-12","musculos":"Glúteos, posterior","dicas":["Costas apoiadas no banco, use uma almofada na barra sobre o quadril","Empurre pelo calcanhar e suba o quadril até o corpo ficar reto","Contraia o glúteo forte lá em cima e segure 1 segundo","Queixo pra dentro, olhar à frente, sem estender demais a lombar"],"erros":["Estender a lombar em vez de contrair o glúteo","Subir na ponta do pé em vez do calcanhar","Amplitude curta, sem chegar na extensão do quadril"],"substituicoes":[{"nome":"Elevação pélvica na máquina (hip thrust machine)","obs":"Mais confortável, sem apoiar carga no punho"},{"nome":"Elevação pélvica com halter (pegada neutra)","obs":"Halter sobre o quadril com almofada, punho neutro"},{"nome":"Ponte de glúteo no solo em casa","obs":"Peso do corpo, contraia forte no topo"}],"videoQuery":"elevação pélvica hip thrust barra glúteo execução","fase":"2"},{"nome":"Cadeira flexora (sentada)","series":"3x12-15","musculos":"Posterior de coxa","dicas":["Ajuste o encosto e o rolo acima do calcanhar","Flexione os joelhos pra baixo, contraindo o posterior","Segure a contração 1 segundo e volte devagar","Mantenha as costas apoiadas e o quadril firme"],"erros":["Deslizar no banco pra ajudar com o corpo","Voltar o peso rápido sem controle","Amplitude curta, sem flexionar bem"],"substituicoes":[{"nome":"Mesa flexora (deitada)","obs":"Mesma função, deitado de bruços"},{"nome":"Flexora com caneleira em casa","obs":"Sentado numa cadeira alta, flexione o joelho"},{"nome":"Stiff leve (foco posterior)","obs":"Dobradiça de quadril; use straps pra poupar o punho"}],"videoQuery":"cadeira flexora sentada posterior de coxa execução","fase":"1"},{"nome":"Abdução de quadril na máquina (abdutora)","series":"3x15-20","musculos":"Glúteo médio","dicas":["Coluna apoiada e abdômen firme, incline o tronco levemente à frente","Abra as pernas empurrando com a parte de fora dos joelhos","Segure 1 segundo na abertura e volte controlando","Foco na contração do glúteo, sem impulso"],"erros":["Usar impulso e voltar rápido","Amplitude curta, sem abrir de verdade","Tensionar pescoço e ombro em vez do glúteo"],"substituicoes":[{"nome":"Abdução no cabo (tornozeleira)","obs":"Uma perna por vez, controle a volta"},{"nome":"Abdução com mini band em casa","obs":"Faixa acima dos joelhos, passos laterais"},{"nome":"Abdução deitado de lado","obs":"Peso do corpo, ativa bem o glúteo médio"}],"videoQuery":"cadeira abdutora glúteo médio execução","fase":"1"},{"nome":"Hiperextensão lombar no banco romano","series":"3x12-15","musculos":"Lombar, glúteos, posterior","dicas":["Ajuste o apoio na altura da dobra do quadril","Desça o tronco com a lombar reta e suba até alinhar o corpo","Contraia glúteo e posterior na subida, sem estourar a lombar","Braços cruzados no peito pra não usar as mãos e o punho"],"erros":["Hiperestender a lombar lá em cima (jogar pra trás)","Fazer com impulso e balanço","Descer demais arredondando as costas"],"substituicoes":[{"nome":"Extensão lombar na máquina","obs":"Apoio no tronco, sem carga no punho"},{"nome":"Superman no solo em casa","obs":"Baixo impacto, contraia glúteo e lombar"},{"nome":"Good morning leve no Smith","obs":"Dobradiça de quadril guiada, lombar reta"}],"videoQuery":"hiperextensão lombar banco romano execução","fase":"2"},{"nome":"Panturrilha sentada na máquina","series":"4x15-20","musculos":"Panturrilhas (sóleo)","dicas":["Apoie a ponta dos pés na plataforma, joelhos sob o apoio","Suba na ponta do pé o máximo e segure 1 segundo","Desça devagar sentindo o alongamento","Amplitude completa em cada repetição"],"erros":["Fazer repetição saltitada e sem controle","Amplitude curta, sem descer o calcanhar","Usar impulso em vez de contrair a panturrilha"],"substituicoes":[{"nome":"Panturrilha em pé na máquina","obs":"Pega mais a porção gastrocnêmio"},{"nome":"Panturrilha sentado com halter no joelho (pegada neutra)","obs":"Halter apoiado sobre o joelho, punho neutro"},{"nome":"Panturrilha no degrau em casa","obs":"Peso do corpo, segure num apoio pro equilíbrio"}],"videoQuery":"panturrilha sentada máquina sóleo execução","fase":"1"}]},{"dia":6,"titulo":"Corpo inteiro leve + condicionamento","exercicios":[{"nome":"Agachamento no Smith (leve e controlado)","series":"3x12-15","musculos":"Pernas, glúteos","dicas":["Barra apoiada no trapézio, pés um pouco à frente da barra","Desça controlando até uns 90° de joelho, lombar neutra","Empurre pelo calcanhar, sem travar o joelho no topo","Carga moderada — o foco de hoje é volume e técnica"],"erros":["Descer rápido e quicar no fundo","Joelho caindo pra dentro","Peso alto demais fugindo do objetivo do dia"],"substituicoes":[{"nome":"Leg press 45° leve","obs":"Apoio de costas, baixo impacto"},{"nome":"Agachamento goblet com halter","obs":"Halter na vertical junto ao peito, poupa o punho"},{"nome":"Agachamento livre em casa","obs":"Peso do corpo, controle a descida, sem salto"}],"videoQuery":"agachamento no smith execução iniciante","fase":"1"},{"nome":"Remada na máquina (pegada neutra, straps)","series":"3x12-15","musculos":"Costas, dorsais","dicas":["Pegada neutra e straps pra poupar o punho","Puxe com os cotovelos pra trás, juntando as escápulas","Peito apoiado, sem balançar o tronco","Volte alongando as costas de forma controlada"],"erros":["Puxar com o punho e antebraço","Usar impulso do tronco","Amplitude curta sem juntar as escápulas"],"substituicoes":[{"nome":"Remada baixa no cabo (triângulo)","obs":"Pegada neutra mais straps"},{"nome":"Remada com halteres (pegada neutra)","obs":"Apoie uma mão no banco, punho neutro"},{"nome":"Remada com faixa em casa","obs":"Sentado, puxe com pegada neutra"}],"videoQuery":"remada máquina pegada neutra costas execução","fase":"1"},{"nome":"Supino na máquina (chest press)","series":"3x12-15","musculos":"Peito, tríceps","dicas":["Pegada neutra se a máquina permitir, punho alinhado","Empurre até quase estender e volte controlando","Ombros pra trás e peito estufado","Carga moderada, foco na execução limpa"],"erros":["Travar o cotovelo com força no fim","Amplitude curta","Subir os ombros durante o empurrão"],"substituicoes":[{"nome":"Supino com halteres (pegada neutra)","obs":"Palmas viradas uma pra outra, poupa o punho"},{"nome":"Crossover no cabo","obs":"Tensão contínua, punho neutro"},{"nome":"Flexão apoiando em halteres em casa","obs":"Punho neutro nos halteres, sem palma no chão"}],"videoQuery":"supino máquina chest press execução peito","fase":"1"},{"nome":"Desenvolvimento de ombros na máquina","series":"3x12-15","musculos":"Ombros, tríceps","dicas":["Banco ajustado, pegadas na altura dos ombros","Pegada neutra e punho firme, empurre pra cima sem travar","Lombar apoiada e abdômen firme","Carga leve a moderada hoje"],"erros":["Arquear a lombar pra empurrar","Encolher os ombros","Descer pouco, sem amplitude"],"substituicoes":[{"nome":"Desenvolvimento com halteres (pegada neutra)","obs":"Palmas viradas uma pra outra, poupa o punho"},{"nome":"Elevação lateral e frontal com halteres","obs":"Punho neutro, carga leve"},{"nome":"Desenvolvimento com faixa em casa","obs":"Pise na faixa e empurre pra cima"}],"videoQuery":"desenvolvimento ombro máquina execução","fase":"1"},{"nome":"Farmer walk com halteres (pegada neutra)","series":"3x30-40 metros","musculos":"Corpo inteiro, core","dicas":["Halteres pesados ao lado do corpo, pegada neutra (poupa o punho)","Ombros pra trás, peito aberto e abdômen firme","Passos curtos e firmes, caminhada controlada — sem correr","Punho firme e alinhado segurando o peso"],"erros":["Curvar os ombros pra frente com o peso","Andar rápido demais e desalinhar a postura","Deixar o punho dobrar com a carga"],"substituicoes":[{"nome":"Farmer walk com kettlebells","obs":"Pegada neutra, mesma pegada amiga do punho"},{"nome":"Caminhada com halter unilateral (suitcase)","obs":"Um halter só, ativa o core lateral; punho neutro"},{"nome":"Isometria segurando halteres em pé","obs":"Se faltar espaço, segure parado 30-40seg"}],"videoQuery":"farmer walk caminhada fazendeiro halteres execução","fase":"1"},{"nome":"Condicionamento no elíptico (intervalos leves)","series":"12-15min","musculos":"Cardio, corpo inteiro","dicas":["Alterne 1min mais forte e 1min leve, sem sair do controle","Baixo impacto: os pés não deixam o pedal, zero salto","Mantenha a postura ereta e o abdômen firme","Respiração no ritmo — intensidade moderada, não máxima"],"erros":["Ir forte demais e comprometer a técnica","Apoiar todo o peso nos punhos no guidão","Curvar a coluna pra frente"],"substituicoes":[{"nome":"Bike com intervalos leves","obs":"Baixo impacto, alterne ritmo forte e leve"},{"nome":"Esteira inclinada em ritmo variado (caminhada)","obs":"Varie a inclinação, sem correr"},{"nome":"Transport (simulador de escada e caminhada)","obs":"Baixo impacto, mantenha ritmo constante"}],"videoQuery":"treino intervalado elíptico baixo impacto","fase":"1"}]},{"dia":7,"titulo":"Recuperação ativa","exercicios":[{"nome":"Caminhada leve na esteira inclinada","series":"20-30min","musculos":"Cardio leve, pernas","dicas":["Inclinação moderada e ritmo bem tranquilo, de conversa","Passada natural, pisando do calcanhar à ponta","Não se apoie no painel — braços soltos e postura ereta","Objetivo é circular o sangue e recuperar, sem cansar"],"erros":["Aumentar demais a velocidade e virar treino","Segurar no painel e tirar o trabalho das pernas","Curvar as costas pra frente"],"substituicoes":[{"nome":"Caminhada ao ar livre","obs":"Terreno plano, ritmo leve e contínuo"},{"nome":"Bike leve regenerativa","obs":"Carga baixíssima, só girar as pernas"},{"nome":"Elíptico leve","obs":"Baixo impacto, ritmo tranquilo"}],"videoQuery":"caminhada inclinada esteira recuperação ativa","fase":"1"},{"nome":"Mobilidade de quadril 90/90","series":"2x8-10 por lado","musculos":"Mobilidade de quadril","dicas":["Sentado no chão, uma perna à frente e a outra ao lado, ambas a 90°","Gire o quadril alternando os lados, tronco ereto","Movimento lento, respirando fundo em cada troca","Não force além do confortável — é mobilidade, não alongamento máximo"],"erros":["Arredondar as costas pra compensar","Forçar demais e sentir dor no quadril","Prender a respiração"],"substituicoes":[{"nome":"Alongamento do glúteo (figura 4) deitado","obs":"Deitado, cruze o tornozelo no joelho e puxe a coxa"},{"nome":"Agachamento profundo assistido","obs":"Segure num apoio e desça devagar pra abrir o quadril"},{"nome":"Círculos de quadril em pé","obs":"Segure num apoio e faça círculos com a perna"}],"videoQuery":"mobilidade de quadril 90 90 exercício","fase":"1"},{"nome":"Alongamento de posterior de coxa (deitado)","series":"3x30seg por perna","musculos":"Posterior de coxa","dicas":["Deitado, use uma faixa ou toalha no pé pra puxar a perna esticada pra cima","Mantenha a outra perna no chão e a lombar apoiada","Puxe até sentir um alongamento confortável, sem dor","Respire fundo e relaxe na posição"],"erros":["Dobrar o joelho da perna que está alongando","Puxar forte demais até doer","Levantar a lombar do chão"],"substituicoes":[{"nome":"Alongamento sentado (mãos no pé)","obs":"Perna esticada, incline o tronco à frente com a lombar reta"},{"nome":"Alongamento com pé no banco","obs":"Pé no banco, incline o tronco à frente"},{"nome":"Alongamento na parede (perna elevada)","obs":"Deite na porta e apoie a perna na parede"}],"videoQuery":"alongamento posterior de coxa isquiotibiais deitado","fase":"1"},{"nome":"Alongamento de quadríceps em pé","series":"3x30seg por perna","musculos":"Quadríceps, flexores do quadril","dicas":["Em pé, segure o pé levando o calcanhar ao glúteo","Segure num apoio com a outra mão pro equilíbrio","Mantenha os joelhos juntos e o quadril à frente","Alongamento confortável, sem forçar o joelho"],"erros":["Puxar o pé de forma a torcer o joelho","Arquear muito a lombar","Perder o equilíbrio por não se apoiar"],"substituicoes":[{"nome":"Alongamento de quadríceps deitado de lado","obs":"Mais estável, puxe o pé com a lombar neutra"},{"nome":"Alongamento do flexor (afundo no chão)","obs":"Joelho de trás no chão, empurre o quadril à frente"},{"nome":"Alongamento com o peito do pé no banco atrás","obs":"Apoie o pé no banco pra alongar"}],"videoQuery":"alongamento de quadríceps em pé execução","fase":"1"},{"nome":"Mobilidade torácica (abrir o livro)","series":"2x8-10 por lado","musculos":"Coluna torácica, peitoral","dicas":["Deitado de lado, joelhos dobrados e braços esticados à frente","Abra o braço de cima girando o tronco, acompanhando com o olhar","Deixe o joelho apoiado no chão pra estabilizar o quadril","Movimento lento, respirando fundo ao abrir"],"erros":["Girar pela lombar em vez da região torácica","Fazer rápido e sem controle","Descolar o joelho de baixo do chão"],"substituicoes":[{"nome":"Rotação torácica sentado","obs":"Sentado, gire o tronco devagar pros dois lados"},{"nome":"Gato-camelo com apoio no antebraço","obs":"Apoie o antebraço (não a palma) pra poupar o punho"},{"nome":"Rotação torácica em pé com bastão","obs":"Bastão nos ombros, gire o tronco devagar"}],"videoQuery":"mobilidade torácica abrir o livro exercício","fase":"1"},{"nome":"Liberação miofascial com rolo de espuma","series":"5-8min (30-45seg por região)","musculos":"Quadríceps, glúteos, panturrilhas","dicas":["Role devagar cada grupo muscular, parando 20-30seg nos pontos tensos","Respire fundo e relaxe a musculatura sobre o rolo","Evite rolar diretamente sobre articulações e sobre a lombar","Pressão confortável — desconforto tudo bem, dor aguda não"],"erros":["Rolar rápido demais sem parar nos pontos","Passar o rolo direto na lombar ou no joelho","Prender a respiração e enrijecer o músculo"],"substituicoes":[{"nome":"Liberação com bolinha","obs":"Bola de tênis pra pontos específicos (glúteo, planta do pé)"},{"nome":"Automassagem com as mãos","obs":"Amasse a musculatura tensa, sem forçar o punho"},{"nome":"Alongamento estático leve","obs":"Se não tiver rolo, alongue os grupos principais"}],"videoQuery":"liberação miofascial rolo de espuma foam roller como usar","fase":"1"}]}],"nutricao":{"refeicoes":[{"nome":"Café da manhã","janela":"06:00-09:30","kcal":415,"prot":36,"alimentos":[{"item":"Omelete de 3 ovos inteiros + 3 claras","kcal":270,"prot":30,"subs":[{"opcao":"5 claras + 2 ovos inteiros","obs":"mesma proteína, menos gordura"},{"opcao":"1 dose de whey + 1 ovo inteiro","obs":"prático e rápido"},{"opcao":"200g de queijo cottage","obs":"cremoso e bem saciante"},{"opcao":"1 lata de atum ao natural + 1 ovo","obs":"proteína magra, dá pra variar"}]},{"item":"2 fatias de pão integral","kcal":140,"prot":6,"subs":[{"opcao":"2 fatias de pão de forma tradicional","obs":"carbo parecido"},{"opcao":"40g de aveia em flocos","obs":"mais fibra e saciedade"},{"opcao":"1 tapioca média (40g de goma)","obs":"sem glúten, mesmo carbo"},{"opcao":"1 fatia grande de cuscuz de milho","obs":"opção nordestina barata"}]},{"item":"1 xícara de café preto sem açúcar","kcal":5,"prot":0,"subs":[{"opcao":"Chá verde, mate ou preto sem açúcar","obs":"zero caloria, hidrata"},{"opcao":"Café com adoçante","obs":"se preferir doce, sem calorias"},{"opcao":"Água com limão","obs":"opção sem cafeína"}]}]},{"nome":"Almoço","janela":"11:00-14:00","kcal":620,"prot":48,"alimentos":[{"item":"150g de patinho moído (magro)","kcal":200,"prot":32,"subs":[{"opcao":"150g de peito de frango grelhado","obs":"mesma proteína, mais magro"},{"opcao":"180g de tilápia grelhada","obs":"leve e pouca gordura"},{"opcao":"180g de acém ou músculo magro","obs":"corte barato, cozido"},{"opcao":"200g de sobrecoxa sem pele","obs":"mais sabor, ainda magro"}]},{"item":"6 colheres de sopa de arroz branco (180g)","kcal":235,"prot":5,"subs":[{"opcao":"180g de arroz integral","obs":"mais fibra, mesmo carbo"},{"opcao":"200g de batata-doce cozida","obs":"baixo índice glicêmico"},{"opcao":"200g de mandioca cozida","obs":"barata e saciante"},{"opcao":"1 xícara de cuscuz de milho","obs":"opção econômica"}]},{"item":"1 concha de feijão carioca (100g)","kcal":80,"prot":5,"subs":[{"opcao":"1 concha de feijão preto","obs":"mesmo valor, muda o sabor"},{"opcao":"1 concha de lentilha","obs":"mais proteína vegetal"},{"opcao":"1 concha de grão-de-bico","obs":"fibra e saciedade"},{"opcao":"100g de ervilha cozida","obs":"alternativa parecida"}]},{"item":"Salada crua à vontade (alface, tomate, pepino) + 1 colher de chá de azeite","kcal":55,"prot":2,"subs":[{"opcao":"Rúcula, acelga ou couve à vontade + azeite (1 colher de chá)","obs":"varie as folhas, mesmo azeite"},{"opcao":"Legumes crus (cenoura e beterraba ralada)","obs":"muito volume, pouca caloria"},{"opcao":"Salada temperada só com limão e vinagre","obs":"zera a gordura do azeite"}]},{"item":"Legumes cozidos à vontade (brócolis, abobrinha, couve-flor)","kcal":50,"prot":4,"subs":[{"opcao":"Chuchu, cenoura e vagem cozidos","obs":"baratos e à vontade"},{"opcao":"Abóbora cozida","obs":"um pouco mais de carbo, saciante"},{"opcao":"Couve ou espinafre refogados","obs":"ferro e volume"},{"opcao":"Berinjela ou quiabo grelhados","obs":"variação barata"}]}]},{"nome":"Lanche da tarde / Pré-treino","janela":"15:00-17:30","kcal":480,"prot":34,"alimentos":[{"item":"1 dose de whey protein (30g)","kcal":120,"prot":24,"subs":[{"opcao":"200g de iogurte natural desnatado + 1 colher de leite em pó","obs":"proteína parecida, comida de verdade"},{"opcao":"4 claras + 1 ovo mexidos","obs":"substitui o whey se acabar"},{"opcao":"200g de queijo cottage","obs":"mais saciante, mesma proteína"},{"opcao":"150g de peito de frango desfiado","obs":"opção salgada"}]},{"item":"1 banana média","kcal":90,"prot":1,"subs":[{"opcao":"1 fatia de mamão + 1 colher de mel","obs":"carbo rápido pré-treino"},{"opcao":"120g de batata-doce","obs":"energia mais estável"},{"opcao":"1 maçã ou 1 laranja","obs":"fruta, mesmo carbo"},{"opcao":"2 fatias de pão integral","obs":"se preferir algo salgado"}]},{"item":"70g de aveia em flocos","kcal":270,"prot":9,"subs":[{"opcao":"3 fatias de pão integral","obs":"carbo equivalente"},{"opcao":"1 tapioca grande (60g de goma)","obs":"energia pré-treino"},{"opcao":"200g de batata-doce cozida","obs":"libera energia devagar"},{"opcao":"1 xícara de cuscuz de milho","obs":"barato e prático"}]}]},{"nome":"Pós-treino / Jantar","janela":"18:00-21:00","kcal":573,"prot":44,"alimentos":[{"item":"110g de peito de frango grelhado","kcal":182,"prot":34,"subs":[{"opcao":"110g de patinho grelhado","obs":"mesma proteína, muda o sabor"},{"opcao":"140g de tilápia ou merluza","obs":"peixe magro, leve à noite"},{"opcao":"1 dose e meia de whey","obs":"se estiver sem tempo de cozinhar"},{"opcao":"5 claras + 2 ovos inteiros","obs":"proteína barata"}]},{"item":"350g de batata-doce cozida","kcal":301,"prot":6,"subs":[{"opcao":"230g de arroz branco cozido","obs":"repõe o glicogênio igual"},{"opcao":"240g de mandioca cozida","obs":"barata, mesmo carbo"},{"opcao":"350g de batata inglesa cozida","obs":"alternativa comum"},{"opcao":"1 prato de cuscuz de milho (270g)","obs":"econômico e rápido"}]},{"item":"Legumes refogados à vontade (abobrinha, chuchu, brócolis)","kcal":50,"prot":4,"subs":[{"opcao":"Salada crua à vontade","obs":"mais fresco, mesmo volume"},{"opcao":"Brócolis e couve-flor no vapor","obs":"pouca caloria, muita saciedade"},{"opcao":"Abobrinha e berinjela grelhadas","obs":"baratas e leves"},{"opcao":"Mix de legumes sem óleo","obs":"volume à vontade no déficit"}]},{"item":"1 colher de chá de azeite (no preparo)","kcal":40,"prot":0,"subs":[{"opcao":"Preparar sem óleo (panela antiaderente ou água)","obs":"corta 40 kcal de gordura"},{"opcao":"1 colher de chá de óleo de coco","obs":"mesma gordura"},{"opcao":"1/4 de abacate","obs":"gordura boa, mais saciedade"},{"opcao":"Spray de azeite","obs":"controla melhor a quantidade"}]}]},{"nome":"Ceia","janela":"21:00-23:00","kcal":308,"prot":30,"alimentos":[{"item":"200g de queijo cottage","kcal":196,"prot":22,"subs":[{"opcao":"200g de queijo minas frescal light","obs":"proteína parecida"},{"opcao":"250g de iogurte natural desnatado + 1 dose de whey","obs":"proteína lenta pra noite"},{"opcao":"4 claras + 1 ovo cozidos","obs":"barato e magro"},{"opcao":"200g de ricota","obs":"leve e saciante"}]},{"item":"200g de iogurte natural desnatado","kcal":112,"prot":8,"subs":[{"opcao":"200ml de leite desnatado","obs":"mesma base láctea"},{"opcao":"1 dose de caseína ou whey na água","obs":"libera proteína devagar"},{"opcao":"150g de iogurte grego zero","obs":"mais cremoso e proteico"},{"opcao":"100g de queijo cottage","obs":"troca simples"}]}]}],"suplementos":[{"nome":"Creatina","dose":"5g/dia","quando":"Qualquer horário, todos os dias (com ou sem treino)","obs":"Pode tomar sempre, inclusive nos dias de descanso. Não engorda e ajuda a manter força e músculo durante o déficit. Tome com bastante água."},{"nome":"Whey protein","dose":"1 dose (~30g de proteína)","quando":"Quando a comida não fechar a meta de proteína (pós-treino ou no lanche)","obs":"Opcional. Serve só pra ajudar a bater os ~190g de proteína do dia. Se você já comeu proteína suficiente na comida, não precisa."},{"nome":"Cafeína / Café","dose":"1 xícara de café ou 200-300mg de cafeína","quando":"30 a 40 min antes do treino (opcional)","obs":"Ajuda na disposição e no foco pra treinar mesmo no déficit. Evite depois das 17h pra não atrapalhar o sono e não exagere na dose."}]}};
+
+/* ================= ESTADO ================= */
+const KEY = 'planoFit.v1';
+const state = load();
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && typeof s==='object') return s; }catch(e){}
+  return { config:{}, pesos:[], cinturas:[], dores:{}, agua:{}, creatina:{}, refeicoes:{}, treino:{}, cargas:{}, overrideDia:{} };
+}
+let storageOk = true;
+try{ localStorage.setItem(KEY+'.t','1'); localStorage.removeItem(KEY+'.t'); }catch(e){ storageOk=false; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){ storageOk=false; } }
+
+/* ================= HELPERS ================= */
+const $ = s => document.querySelector(s);
+function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fromIso(s){ const p=s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+function hoje(){ return iso(new Date()); }
+function diasEntre(a,b){ return Math.round((fromIso(b)-fromIso(a))/86400000); }
+function fmtData(s){ const d=fromIso(s); return d.getDate()+'/'+String(d.getMonth()+1).padStart(2,'0'); }
+const SEMANA_NOMES = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+function fmt1(n){ return (Math.round(n*10)/10).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1}); }
+
+function semanaAtual(){
+  if(!state.config.startDate) return 1;
+  const d = diasEntre(state.config.startDate, hoje());
+  return Math.max(1, Math.floor(d/7)+1);
+}
+function faseAtual(){
+  const s = semanaAtual();
+  if(s<=4) return {n:1, nome:'Fase 1 — adaptação', sem:s};
+  return {n:2, nome:'Fase 2 — progressão', sem:s};
+}
+function diaTreinoDe(dateIso){
+  if(state.overrideDia[dateIso]) return state.overrideDia[dateIso];
+  const dow = fromIso(dateIso).getDay();
+  const dia1 = (state.config.dia1 ?? 1); // dia da semana em que cai o Dia 1 (default segunda)
+  return ((dow - dia1 + 7) % 7) + 1;
+}
+function getDia(n){ return DB.dias.find(d=>d.dia===n); }
+function exId(dia,i){ return 'd'+dia+'e'+i; }
+
+function dorDe(dateIso){ return state.dores[dateIso]; }
+function corDor(v){ return v==null?null : v<=3?'ok' : v<=5?'warn' : 'bad'; }
+function dorRecente(){
+  const ds = Object.keys(state.dores).sort();
+  if(!ds.length) return null;
+  const u = ds[ds.length-1];
+  return {d:u, v:state.dores[u]};
+}
+
+function treinoHoje(){ return state.treino[hoje()] || (state.treino[hoje()]={done:{},cargas:{}}); }
+
+function fase2Liberada(){ return semanaAtual()>=5; }
+
+/* progresso do treino de um dia (feitos/total, só fase liberada) */
+function progTreino(nDia){
+  const d = getDia(nDia); if(!d) return {f:0,t:0};
+  const t = state.treino[hoje()] || {done:{}};
+  let f=0, tot=0;
+  d.exercicios.forEach((ex,i)=>{
+    if(ex.fase==='2' && !fase2Liberada()) return;
+    tot++;
+    if(t.done && t.done[exId(nDia,i)]) f++;
+  });
+  return {f, t:tot};
+}
+
+/* ================= ROUTER ================= */
+let tab = 'hoje';
+let treinoSel = null;
+function setTab(t){ tab=t; render(); window.scrollTo(0,0); }
+
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
+  const f = faseAtual();
+  $('#tbFase').textContent = 'Fase '+f.n+' · Sem '+f.sem;
+  $('#tbSub').textContent = SEMANA_NOMES[new Date().getDay()] + ', ' + fmtData(hoje());
+  const v = $('#view');
+  if(!state.config.startDate){ v.innerHTML=''; showOnboarding(); return; }
+  const keep = {};
+  ['pesoHoje','cintHoje','inPeso','inCint'].forEach(id=>{ const el=document.getElementById(id); if(el && el.value) keep[id]=el.value; });
+  if(tab==='hoje') v.innerHTML = vHoje();
+  else if(tab==='treino') v.innerHTML = vTreino();
+  else if(tab==='dieta') v.innerHTML = vDieta();
+  else v.innerHTML = vProgresso();
+  Object.keys(keep).forEach(id=>{ const el=document.getElementById(id); if(el && !el.value) el.value=keep[id]; });
+  if(tab==='progresso') desenharGrafico();
+}
+
+/* ================= HOJE ================= */
+function vHoje(){
+  const h = hoje();
+  const f = faseAtual();
+  const nDia = diaTreinoDe(h);
+  const d = getDia(nDia);
+  const p = progTreino(nDia);
+  const dor = dorDe(h);
+  const copos = state.agua[h]||0;
+  const creat = !!state.creatina[h];
+  const ref = refeicaoAtual();
+  const dow = new Date().getDay();
+  const diaPesagem = (dow===1||dow===3||dow===5);
+  const pesouHoje = state.pesos.some(x=>x.d===h);
+  const domingo = dow===0;
+  const mediuHoje = state.cinturas.some(x=>x.d===h);
+
+  let html = '';
+
+  if(!storageOk){
+    html += `<div class="card sem bad"><div class="eyebrow">⚠ Armazenamento bloqueado</div>
+      <div class="muted">Este navegador não está guardando seus dados — tudo some ao fechar. Abra o app pelo link (não como arquivo solto), adicione à tela inicial e evite aba anônima. E faça backup nas Configurações.</div></div>`;
+  }
+
+  /* treino de hoje */
+  html += `<div class="card">
+    <div class="eyebrow accent">Treino de hoje · Dia ${nDia}</div>
+    <h2>${esc(d?d.titulo:'—')}</h2>
+    <div class="row" style="margin:8px 0 10px">
+      <div class="progressbar grow"><i style="width:${p.t?Math.round(p.f/p.t*100):0}%"></i></div>
+      <span class="tiny num">${p.f}/${p.t}</span>
+    </div>
+    <button class="btn primary" onclick="treinoSel=${nDia};setTab('treino')">Abrir treino</button>
+  </div>`;
+
+  /* refeição agora */
+  if(ref){
+    const idx = ref.idx;
+    const checked = (state.refeicoes[h]||{})[idx];
+    html += `<div class="card ${ref.status==='agora'?'agora':''}">
+      <div class="eyebrow ${ref.status==='agora'?'accent':''}">${ref.status==='agora'?'Refeição de agora':'Próxima refeição'} · ${esc(ref.r.janela)}</div>
+      <h2>${esc(ref.r.nome)}</h2>
+      <div class="muted">${ref.r.alimentos.map(a=>esc(a.item)).join(' + ')}</div>
+      <div class="tiny num" style="margin-top:4px">~${ref.r.kcal} kcal · ${ref.r.prot}g proteína</div>
+      <div class="row" style="margin-top:10px;gap:8px">
+        <button class="btn ${checked?'':'primary'} small" onclick="toggleRefeicao(${idx})">${checked?'✓ Feita':'Marcar como feita'}</button>
+        <button class="btn ghost small" onclick="setTab('dieta')">Ver trocas</button>
+      </div>
+    </div>`;
+  } else {
+    html += `<div class="card"><div class="eyebrow">Refeições</div><div class="muted">Todas as janelas de hoje já passaram. Amanhã começa no café da manhã. 💤</div></div>`;
+  }
+
+  /* punho */
+  const cd = corDor(dor);
+  html += `<div class="card sem ${cd||''}">
+    <div class="row">
+      <div class="grow"><div class="eyebrow">Punho hoje</div>
+      <h2>${dor==null?'Como está a dor?':'Dor '+dor+'/10'}</h2></div>
+      ${dor!=null?`<span class="pill ${cd}">${cd==='ok'?'🟢 pode treinar':cd==='warn'?'🟡 reduzir carga':'🔴 parar'}</span>`:''}
+    </div>
+    <div class="dorchips">${[0,1,2,3,4,5,6,7,8,9,10].map(v=>
+      `<button class="${dor===v?'sel-'+corDor(v):''}" aria-pressed="${dor===v}" onclick="setDor(${v})">${v}</button>`).join('')}
+    </div>
+    ${dor!=null&&dor>5?'<div class="muted" style="margin-top:8px">Dor alta no punho: hoje não force pegadas e pressões. Se inchar ou doer pra girar/segurar peso, procure um profissional.</div>':''}
+  </div>`;
+
+  /* água + creatina */
+  html += `<div class="card">
+    <div class="eyebrow">Hidratação · meta 3,5–4L</div>
+    <div class="agua">
+      <button class="ctl" onclick="agua(-1)" aria-label="Menos um copo">−</button>
+      <div class="lvl"><b class="num">${(copos*0.25).toLocaleString('pt-BR',{maximumFractionDigits:2})}L</b><div class="tiny num">${copos} copos de 250ml</div></div>
+      <button class="ctl" onclick="agua(1)" aria-label="Mais um copo">+</button>
+    </div>
+    <hr style="margin:12px 0">
+    <button class="row" style="width:100%;text-align:left" aria-pressed="${creat}" onclick="toggleCreatina()">
+      <span class="check ${creat?'done':''}">✓</span>
+      <span class="grow"><b style="font-size:14px">Creatina 5g</b><div class="tiny">todo dia, com ou sem treino</div></span>
+    </button>
+  </div>`;
+
+  /* lembretes de medição */
+  if(diaPesagem && !pesouHoje){
+    html += `<div class="card"><div class="eyebrow">Dia de pesagem (seg · qua · sex)</div>
+      <div class="quickadd" style="margin-top:6px">
+        <input type="text" inputmode="decimal" id="pesoHoje" placeholder="Peso em jejum (kg)">
+        <button class="btn primary" onclick="addPesoHoje()">Salvar</button>
+      </div></div>`;
+  }
+  if(domingo && !mediuHoje){
+    html += `<div class="card"><div class="eyebrow">Domingo: medir cintura (no umbigo)</div>
+      <div class="quickadd" style="margin-top:6px">
+        <input type="text" inputmode="decimal" id="cintHoje" placeholder="Cintura (cm)">
+        <button class="btn primary" onclick="addCintHoje()">Salvar</button>
+      </div></div>`;
+  }
+  const inicio = state.config.startDate;
+  const dh = fromIso(h);
+  const ultimoDiaMes = new Date(dh.getFullYear(), dh.getMonth()+1, 0).getDate();
+  const alvoFoto = inicio ? Math.min(fromIso(inicio).getDate(), ultimoDiaMes) : 0;
+  if(inicio && dh.getDate()===alvoFoto && h!==inicio){
+    html += `<div class="card"><div class="eyebrow accent">📸 Dia da foto mensal</div><div class="muted">Mesmo lugar, mesma luz, mesma pose, relaxado. É ela que mostra a recomposição que a balança esconde.</div></div>`;
+  }
+
+  return html;
+}
+
+function refeicaoAtual(){
+  const agora = new Date();
+  const min = agora.getHours()*60+agora.getMinutes();
+  const parse = t=>{ const p=t.split(':'); return (+p[0])*60+(+p[1]||0); };
+  const jan = j=>String(j).replace(/[–—]/g,'-').split('-');
+  const rs = DB.nutricao.refeicoes;
+  for(let i=0;i<rs.length;i++){
+    const [a,b] = jan(rs[i].janela).map(s=>parse(s.trim()));
+    if(min>=a && min<=b) return {r:rs[i], idx:i, status:'agora'};
+  }
+  for(let i=0;i<rs.length;i++){
+    const a = parse(jan(rs[i].janela)[0].trim());
+    if(min<a) return {r:rs[i], idx:i, status:'proxima'};
+  }
+  return null;
+}
+
+window.setDor = v=>{ state.dores[hoje()]=v; save(); render(); };
+window.agua = n=>{ const h=hoje(); state.agua[h]=Math.max(0,(state.agua[h]||0)+n); save(); render(); };
+window.toggleCreatina = ()=>{ const h=hoje(); state.creatina[h]=!state.creatina[h]; save(); render(); };
+window.toggleRefeicao = i=>{ const h=hoje(); const r=state.refeicoes[h]||(state.refeicoes[h]={}); r[i]=!r[i]; save(); render(); };
+function lerNum(sel,min,max){
+  const el=$(sel); if(!el) return null;
+  const v=parseFloat(String(el.value).replace(',','.'));
+  if(!isFinite(v)||v<min||v>max){
+    el.value=''; el.placeholder='valor inválido';
+    el.classList.add('inval'); setTimeout(()=>el.classList.remove('inval'),1600);
+    return null;
+  }
+  return v;
+}
+window.addPesoHoje = ()=>{ const v=lerNum('#pesoHoje',40,250); if(v!=null) addPeso(v); };
+window.addCintHoje = ()=>{ const v=lerNum('#cintHoje',40,200); if(v!=null) addCintura(v); };
+
+/* ================= TREINO ================= */
+const abertos = {};
+function vTreino(){
+  const h = hoje();
+  const nHoje = diaTreinoDe(h);
+  if(treinoSel==null) treinoSel = nHoje;
+  const d = getDia(treinoSel);
+  const t = treinoHoje();
+  const f2 = fase2Liberada();
+  const dor = dorDe(h);
+  const cd = corDor(dor);
+
+  let html = `<div class="daysel" style="margin:0 -14px">` + DB.dias.map(x=>
+    `<button class="${x.dia===treinoSel?'on':''} ${x.dia===nHoje?'today':''}" onclick="treinoSel=${x.dia};render()">
+      <span class="d">Dia ${x.dia}</span><span>${esc(x.titulo.split('—')[0].trim())}</span></button>`).join('') + `</div>`;
+
+  if(cd==='warn') html += `<div class="card sem warn"><b>🟡 Dor ${dor}/10 hoje.</b> <span class="muted">Reduza a carga e use pegada neutra/straps nos exercícios que forçam o punho.</span></div>`;
+  if(cd==='bad') html += `<div class="card sem bad"><b>🔴 Dor ${dor}/10 hoje.</b> <span class="muted">Evite hoje empurrar e puxar pesado. Se o punho inchar ou doer pra girar/segurar peso, procure atendimento.</span></div>`;
+
+  const p = progTreino(treinoSel);
+  html += `<div class="card">
+    <div class="eyebrow accent">Dia ${d.dia}${treinoSel===nHoje?' · hoje':''}</div>
+    <h2>${esc(d.titulo)}</h2>
+    <div class="row" style="margin-top:8px">
+      <div class="progressbar grow"><i style="width:${p.t?Math.round(p.f/p.t*100):0}%"></i></div>
+      <span class="tiny num">${p.f}/${p.t}</span>
+    </div>
+    ${treinoSel!==nHoje?`<button class="btn small" style="margin-top:10px" onclick="usarHoje(${treinoSel})">Usar este treino hoje</button>`:''}
+    <div class="row" style="margin-top:10px;gap:6px" role="group" aria-label="Cronômetro de descanso">
+      <span class="tiny grow">Descanso:</span>
+      <button class="btn small" onclick="startTimer(60)">1:00</button>
+      <button class="btn small" onclick="startTimer(90)">1:30</button>
+      <button class="btn small" onclick="startTimer(180)">3:00</button>
+    </div>
+  </div>`;
+
+  const dorUlt = dorRecente();
+  html += d.exercicios.map((ex,i)=>{
+    const id = exId(d.dia,i);
+    const done = !!t.done[id];
+    const travado = ex.fase==='2' && !f2;
+    const alerta2 = ex.fase==='2' && f2 && (!dorUlt || dorUlt.v>3);
+    const open = abertos[id];
+    const carga = (t.cargas&&t.cargas[id]) || state.cargas[id] || '';
+    return `<div class="card ex ${open?'open':''} ${travado?'lock':''}">
+      <div class="head">
+        <button class="check ${done?'done':''}" aria-label="Marcar feito" aria-pressed="${done}" ${travado?'disabled':''} onclick="toggleEx('${id}')">✓</button>
+        <button class="grow" style="text-align:left" onclick="toggleOpen('${id}')" aria-expanded="${!!open}">
+          <div class="nm ${done?'done':''}">${esc(ex.nome)} ${ex.fase==='2'?'<span class="badge2">Fase 2</span>':''}</div>
+          <div class="sr">${esc(ex.series)} · ${esc(ex.musculos)}</div>
+        </button>
+        <input class="carga num" placeholder="kg" inputmode="decimal" value="${esc(carga)}" aria-label="Carga usada" onchange="setCarga('${id}',this.value)" onclick="event.stopPropagation()">
+        <button class="chev" onclick="toggleOpen('${id}')" aria-label="Detalhes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      </div>
+      ${alerta2?`<div class="tiny" style="color:var(--warn);padding:0 14px 11px">⚠ ${dorUlt?`Liberado pela data, mas sua última dor registrada foi ${dorUlt.v}/10 (${fmtData(dorUlt.d)}) — só faça com dor até 3/10.`:'Registre a dor do punho na aba Hoje antes — só faça com dor até 3/10.'}</div>`:''}
+      ${open?`<div class="body">
+        ${travado?'<div class="tiny">🔒 Libera na semana 5 — e mesmo liberado, só comece se a dor estiver até 3/10. O app avisa, mas quem sente o punho é você.</div>':''}
+        <div><div class="eyebrow">Como executar</div><ul>${ex.dicas.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>
+        <div><div class="eyebrow" style="color:var(--bad)">Evite</div><ul>${ex.erros.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>
+        <a class="btn small" style="align-self:flex-start" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(ex.videoQuery)}">▶ Ver vídeo da execução</a>
+        <div><div class="eyebrow">Não tem o aparelho? Troque por:</div>
+          <div class="subs">${ex.substituicoes.map(s=>`<div class="s"><b>${esc(s.nome)}</b><span>${esc(s.obs)}</span></div>`).join('')}</div>
+        </div>
+      </div>`:''}
+    </div>`;
+  }).join('');
+
+  html += `<details class="help"><summary>🚦 Semáforo do punho</summary><div class="b">
+    <div>🟢 <b>Dor 0–3/10</b> que some em minutos: pode continuar — de preferência com pegada neutra e straps.</div>
+    <div>🟡 <b>Dor 4–5/10</b>, ou dor no dia seguinte: reduzir carga e usar straps/pegada neutra na próxima sessão.</div>
+    <div>🔴 <b>Dor que piora ao longo da série, inchaço ou dor pra girar/segurar peso:</b> parar. Se persistir, procurar um profissional.</div>
+    <div>💡 Poupe o punho: prefira máquinas e cabos, evite barra reta e apoio na palma, e use straps nas puxadas pesadas.</div>
+  </div></details>`;
+
+  html += `<details class="help"><summary>📈 Quando aumentar a carga</summary><div class="b">
+    <div>Complete todas as séries com <b>2 repetições de folga</b> → suba <b>2,5 a 5%</b> na próxima sessão. Anote a carga no campo "kg" de cada exercício — ela fica salva pra próxima vez.</div>
+  </div></details>`;
+
+  return html;
+}
+window.toggleOpen = id=>{ abertos[id]=!abertos[id]; render(); };
+window.toggleEx = id=>{ const t=treinoHoje(); t.done[id]=!t.done[id]; save(); render(); };
+window.setCarga = (id,v)=>{ const t=treinoHoje(); t.cargas[id]=v; state.cargas[id]=v; save(); };
+window.usarHoje = n=>{ state.overrideDia[hoje()]=n; save(); render(); };
+
+/* ================= DIETA ================= */
+const trocasAbertas = {};
+function vDieta(){
+  const h = hoje();
+  const checks = state.refeicoes[h]||{};
+  const atual = refeicaoAtual();
+  const n = DB.nutricao;
+
+  let html = `<div class="card">
+    <div class="eyebrow accent">Metas do dia · ponto de partida</div>
+    <div class="statgrid">
+      <div class="stat"><b class="num">2.400</b><span>kcal</span></div>
+      <div class="stat"><b class="num">~190g</b><span>proteína (~1,6g/kg)</span></div>
+      <div class="stat"><b class="num">~85g</b><span>gordura</span></div>
+      <div class="stat"><b class="num">~220g</b><span>carboidrato</span></div>
+    </div>
+    <div class="tiny" style="margin-top:9px">O número de refeições é flexível — o que manda é bater proteína e calorias do dia, com proteína em pelo menos 4 doses de ~40g.</div>
+  </div>`;
+
+  html += n.refeicoes.map((r,i)=>{
+    const done = checks[i];
+    const ehAgora = atual && atual.idx===i && atual.status==='agora';
+    return `<div class="card ${ehAgora?'agora':''} ${done?'mealdone':''}">
+      <div class="row">
+        <button class="check ${done?'done':''}" aria-label="Marcar refeição" aria-pressed="${!!done}" onclick="toggleRefeicao(${i})">✓</button>
+        <div class="grow">
+          <div class="eyebrow ${ehAgora?'accent':''}">${esc(r.janela)}${ehAgora?' · agora':''}</div>
+          <h2 style="margin:0">${esc(r.nome)}</h2>
+        </div>
+        <span class="tiny num" style="text-align:right">~${r.kcal} kcal<br>${r.prot}g prot</span>
+      </div>
+      <div style="margin-top:6px">
+      ${r.alimentos.map((a,j)=>{
+        const k = i+'-'+j, aberto = trocasAbertas[k];
+        return `<div class="food">
+          <div class="fr"><span class="fi">${esc(a.item)}</span><span class="fk num">${a.kcal} kcal · ${a.prot}g</span></div>
+          <button class="tr" onclick="toggleTroca('${k}')" aria-expanded="${!!aberto}">${aberto?'▾ fechar':'⇄ trocar por…'}</button>
+          ${aberto?`<div class="subs">${a.subs.map(s=>`<div class="s"><b>${esc(s.opcao)}</b><span>${esc(s.obs)}</span></div>`).join('')}</div>`:''}
+        </div>`;
+      }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+
+  /* suplementos */
+  html += `<div class="card">
+    <div class="eyebrow accent">Suplementos</div>
+    ${n.suplementos.map(s=>`<div class="food"><div class="fr"><span class="fi">${esc(s.nome)} — ${esc(s.dose)}</span></div>
+      <div class="tiny">${esc(s.quando)} · ${esc(s.obs)}</div></div>`).join('')}
+  </div>`;
+
+  html += `<details class="help"><summary>⚖️ Regra de ajuste quinzenal</summary><div class="b">
+    <div>• Perdendo <b>0,5–1,0kg/semana</b> na média → manter tudo.</div>
+    <div>• Perdendo <b>mais de 1,2kg/semana</b> → adicionar 150–200 kcal (rápido demais perde músculo).</div>
+    <div>• Peso <b>estável ou subindo por 2 semanas</b> e cintura estável → cortar 150–200 kcal.</div>
+    <div>• <b>Cintura caindo com peso estável</b> → não mexa em nada: você está recompondo.</div>
+    <div class="tiny">A aba Progresso calcula isso automaticamente com suas pesagens.</div>
+  </div></details>`;
+
+  return html;
+}
+window.toggleTroca = k=>{ trocasAbertas[k]=!trocasAbertas[k]; render(); };
+
+/* ================= PROGRESSO ================= */
+function mediasSemanais(entries){
+  if(!state.config.startDate) return [];
+  const buckets = {};
+  entries.forEach(e=>{
+    const w = Math.floor(diasEntre(state.config.startDate, e.d)/7);
+    (buckets[w]=buckets[w]||[]).push(e.v);
+  });
+  return Object.keys(buckets).map(Number).sort((a,b)=>a-b)
+    .map(w=>({sem:w+1, avg:buckets[w].reduce((a,b)=>a+b,0)/buckets[w].length, n:buckets[w].length}));
+}
+
+function analise(){
+  const ms = mediasSemanais(state.pesos);
+  if(ms.length<2 || ms[ms.length-1].n<2 || ms[ms.length-2].n<2)
+    return {cls:'', titulo:'Coletando dados…', txt:'Pese-se em jejum 3x por semana (seg, qua, sex). Com 2 semanas de médias, a análise aparece aqui — e a incerteza da balança vira irrelevante.'};
+  const a = ms[ms.length-2].avg, b = ms[ms.length-1].avg;
+  const taxa = b-a;
+  const cs = mediasSemanais(state.cinturas);
+  const cinturaCaindo = cs.length>=2 && (cs[cs.length-1].avg - cs[cs.length-2].avg) <= -0.5;
+  const base = `Média da semana ${ms[ms.length-2].sem}: ${fmt1(a)}kg → semana ${ms[ms.length-1].sem}: ${fmt1(b)}kg (${taxa<=0?'−':'+'}${fmt1(Math.abs(taxa))}kg/sem). `;
+  if(taxa <= -1.2) return {cls:'warn', titulo:'🟡 Rápido demais', txt: base+'Risco de perder músculo: adicione 150–200 kcal de carboidrato por dia.'};
+  if(taxa <= -0.5) return {cls:'ok', titulo:'🟢 Ritmo ideal', txt: base+'Perda de 0,5–1,0kg/semana: mantenha dieta e treino exatamente como estão.'};
+  if(cinturaCaindo) return {cls:'ok', titulo:'🟢 Recompondo', txt: base+'Peso estável com cintura caindo: perdendo gordura e ganhando músculo. Não mexa em NADA — é ótimo.'};
+  return {cls:'warn', titulo:'🟡 Peso estagnado', txt: base+'Se isso se mantiver por 2 semanas com cintura estável, corte 150–200 kcal por dia.'};
+}
+
+function vProgresso(){
+  const ms = mediasSemanais(state.pesos);
+  const ultimo = state.pesos.length?state.pesos[state.pesos.length-1]:null;
+  const ultCint = state.cinturas.length?state.cinturas[state.cinturas.length-1]:null;
+  const an = analise();
+  const dorH = Object.keys(state.dores).sort().slice(-7);
+
+  let html = `<div class="card">
+    <div class="eyebrow accent">Análise quinzenal automática</div>
+    <div class="sem ${an.cls}" style="padding:2px 0 2px 11px"><b>${an.titulo}</b><div class="muted" style="margin-top:3px">${an.txt}</div></div>
+  </div>`;
+
+  html += `<div class="card">
+    <div class="statgrid">
+      <div class="stat"><b class="num">${ultimo?fmt1(ultimo.v):'—'}</b><span>último peso (kg)</span></div>
+      <div class="stat"><b class="num">${ms.length?fmt1(ms[ms.length-1].avg):'—'}</b><span>média desta semana</span></div>
+      <div class="stat"><b class="num">${ultCint?fmt1(ultCint.v):'—'}</b><span>cintura (cm)</span></div>
+      <div class="stat"><b class="num">${dorH.length?state.dores[dorH[dorH.length-1]]+'/10':'—'}</b><span>dor mais recente</span></div>
+    </div>
+  </div>`;
+
+  html += `<div class="card">
+    <div class="eyebrow">Registrar</div>
+    <div class="quickadd" style="margin-bottom:8px">
+      <input type="text" inputmode="decimal" id="inPeso" placeholder="Peso em jejum (kg)">
+      <button class="btn primary" onclick="addPesoIn()">＋</button>
+    </div>
+    <div class="quickadd">
+      <input type="text" inputmode="decimal" id="inCint" placeholder="Cintura no umbigo (cm)">
+      <button class="btn primary" onclick="addCintIn()">＋</button>
+    </div>
+    <div class="tiny" style="margin-top:8px">Peso: 3x/semana em jejum · Cintura: 1x/semana · Foto: 1x/mês. Use sempre a média semanal, nunca a pesagem isolada.</div>
+  </div>`;
+
+  html += `<div class="card">
+    <div class="eyebrow">Peso — pesagens e média semanal</div>
+    <div class="chartwrap"><svg id="grafPeso" width="100%" height="190" viewBox="0 0 420 190" role="img" aria-label="Gráfico de peso"></svg></div>
+    <div class="tiny" style="margin-top:4px"><span style="color:var(--ink3)">●</span> pesagens &nbsp; <span style="color:var(--accent)">▬</span> média semanal</div>
+  </div>`;
+
+  if(ms.length){
+    html += `<div class="card"><div class="eyebrow">Médias semanais</div><table class="hist">${
+      ms.slice(-8).reverse().map(m=>`<tr><td>Semana ${m.sem} <span class="tiny">(${m.n} pesagens)</span></td><td class="num">${fmt1(m.avg)} kg</td></tr>`).join('')
+    }</table></div>`;
+  }
+  if(state.cinturas.length){
+    html += `<div class="card"><div class="eyebrow">Cintura</div><table class="hist">${
+      state.cinturas.slice(-6).reverse().map(c=>`<tr><td>${fmtData(c.d)}</td><td class="num">${fmt1(c.v)} cm</td></tr>`).join('')
+    }</table></div>`;
+  }
+  if(dorH.length){
+    html += `<div class="card"><div class="eyebrow">Dor no punho — últimos registros</div><table class="hist">${
+      dorH.slice().reverse().map(d=>{const v=state.dores[d];const c=corDor(v);return `<tr><td>${fmtData(d)}</td><td><span class="pill ${c}">${v}/10</span></td></tr>`}).join('')
+    }</table></div>`;
+  }
+  return html;
+}
+function addPeso(v){ const h=hoje(); state.pesos=state.pesos.filter(x=>x.d!==h); state.pesos.push({d:h,v}); state.pesos.sort((a,b)=>a.d<b.d?-1:1); save(); render(); }
+function addCintura(v){ const h=hoje(); state.cinturas=state.cinturas.filter(x=>x.d!==h); state.cinturas.push({d:h,v}); state.cinturas.sort((a,b)=>a.d<b.d?-1:1); save(); render(); }
+window.addPesoIn = ()=>{ const v=lerNum('#inPeso',40,250); if(v!=null) addPeso(v); };
+window.addCintIn = ()=>{ const v=lerNum('#inCint',40,200); if(v!=null) addCintura(v); };
+
+function desenharGrafico(){
+  const svg = $('#grafPeso'); if(!svg) return;
+  const ps = state.pesos;
+  const css = v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const W = Math.max(280, Math.round(svg.getBoundingClientRect().width) || 420), H=190;
+  svg.setAttribute('viewBox', '0 0 '+W+' '+H);
+  if(ps.length<2){
+    svg.innerHTML = `<text x="${W/2}" y="95" text-anchor="middle" fill="${css('--ink3')}" font-size="13">Registre pelo menos 2 pesagens pra ver a curva</text>`;
+    return;
+  }
+  const L=44,R=14,T=14,B=26;
+  const xs = ps.map(p=>fromIso(p.d).getTime());
+  const ys = ps.map(p=>p.v);
+  const x0=Math.min(...xs), x1=Math.max(...xs)||x0+1;
+  let y0=Math.min(...ys), y1=Math.max(...ys);
+  const pad=Math.max(0.5,(y1-y0)*0.18); y0-=pad; y1+=pad;
+  const X=t=>x1===x0?(L+W-R)/2:L+(t-x0)/(x1-x0)*(W-L-R);
+  const Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
+  let out='';
+  /* grid recessivo + labels do eixo */
+  for(let i=0;i<=3;i++){
+    const v=y0+(y1-y0)*i/3, y=Y(v);
+    out+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${css('--line')}" stroke-width="1"/>`;
+    out+=`<text x="${L-6}" y="${y+4}" text-anchor="end" fill="${css('--ink3')}" font-size="11" style="font-variant-numeric:tabular-nums">${fmt1(v)}</text>`;
+  }
+  /* labels de data (primeira e última) */
+  out+=`<text x="${X(x0)}" y="${H-8}" fill="${css('--ink3')}" font-size="11">${fmtData(ps[0].d)}</text>`;
+  out+=`<text x="${X(x1)}" y="${H-8}" text-anchor="end" fill="${css('--ink3')}" font-size="11">${fmtData(ps[ps.length-1].d)}</text>`;
+  /* pesagens diárias */
+  ps.forEach(p=>{ out+=`<circle cx="${X(fromIso(p.d).getTime())}" cy="${Y(p.v)}" r="3" fill="${css('--ink3')}" opacity=".45"><title>${fmtData(p.d)}: ${fmt1(p.v)}kg</title></circle>`; });
+  /* média semanal */
+  const ms = mediasSemanais(ps);
+  if(ms.length>=1 && state.config.startDate){
+    const pts = ms.map(m=>{
+      const centro = fromIso(state.config.startDate).getTime() + ((m.sem-1)*7+3)*86400000;
+      return {x:X(Math.min(Math.max(centro,x0),x1)), y:Y(m.avg), avg:m.avg};
+    });
+    if(pts.length>1) out+=`<polyline points="${pts.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="${css('--accent')}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const u=pts[pts.length-1];
+    out+=`<circle cx="${u.x}" cy="${u.y}" r="4.5" fill="${css('--accent')}" stroke="${css('--surface')}" stroke-width="2"/>`;
+    out+=`<text x="${Math.min(u.x+7,W-R-30)}" y="${u.y-8}" fill="${css('--accent')}" font-size="11.5" font-weight="700" style="font-variant-numeric:tabular-nums">${fmt1(u.avg)}</text>`;
+  }
+  svg.innerHTML = out;
+}
+
+/* ================= TIMER ================= */
+let timerId=null, timerFim=0, audioCtx=null;
+function esconderPill(){ $('#timerPill').hidden=true; document.getElementById('app').classList.remove('timer-on'); }
+window.startTimer = s=>{
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+  }catch(e){}
+  clearInterval(timerId);
+  timerFim = Date.now()+s*1000;
+  $('#timerPill').hidden=false;
+  document.getElementById('app').classList.add('timer-on');
+  tick();
+  timerId=setInterval(tick,250);
+};
+function tick(){
+  const rest = Math.ceil((timerFim-Date.now())/1000);
+  if(rest<=0){
+    clearInterval(timerId);
+    if(navigator.vibrate) navigator.vibrate([200,100,200]);
+    beep();
+    $('#timerPill').textContent = '✅ Descanso encerrado — próxima série!';
+    const fim = timerFim;
+    setTimeout(()=>{ if(timerFim===fim) esconderPill(); }, 4000);
+    return;
+  }
+  $('#timerPill').textContent = '⏱ '+Math.floor(rest/60)+':'+String(rest%60).padStart(2,'0')+' — tocar p/ cancelar';
+}
+$('#timerPill').onclick = ()=>{ clearInterval(timerId); esconderPill(); };
+function beep(){
+  try{
+    if(!audioCtx) return;
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    o.frequency.value=880; g.gain.value=.12;
+    o.start(); o.stop(audioCtx.currentTime+.35);
+  }catch(e){}
+}
+
+/* ================= CONFIG / ONBOARDING ================= */
+function showOnboarding(){
+  const ov=$('#overlay'); ov.hidden=false;
+  ov.innerHTML = `<div class="sheet">
+    <div><div class="eyebrow accent">Bem-vindo 💪</div>
+    <h2 style="margin:0;font-size:18px">Configurar o plano</h2>
+    <div class="muted" style="margin-top:4px">Duas perguntas e o app monta seu calendário de fases, treinos e refeições.</div></div>
+    <div class="field"><label>Quando você começou (ou vai começar) o plano?</label>
+      <input type="date" id="obData" value="${hoje()}"></div>
+    <div class="field"><label>Em que dia da semana cai o "Dia 1 — Inferior A"?</label>
+      <select id="obDia1">${SEMANA_NOMES.map((n,i)=>`<option value="${i}" ${i===1?'selected':''}>${n}-feira</option>`).join('').replace(/domingo-feira/,'domingo').replace(/sábado-feira/,'sábado')}</select></div>
+    <button class="btn primary" onclick="salvarOnboarding()">Começar</button>
+    <div class="tiny">💡 Dica: no navegador, use "Adicionar à tela inicial" pra abrir isso como um app.</div>
+  </div>`;
+}
+window.salvarOnboarding = ()=>{
+  state.config.startDate = $('#obData').value || hoje();
+  state.config.dia1 = +$('#obDia1').value;
+  save(); $('#overlay').hidden=true; render();
+};
+
+window.openConfig = ()=>{
+  const ov=$('#overlay'); ov.hidden=false;
+  ov.innerHTML = `<div class="sheet">
+    <div class="row"><h2 class="grow" style="margin:0">Configurações</h2>
+      <button class="btn small" onclick="fecharOverlay()">Fechar</button></div>
+    <div class="field"><label>Data de início do plano</label>
+      <input type="date" id="cfData" value="${esc(state.config.startDate||hoje())}"></div>
+    <div class="field"><label>Dia da semana do "Dia 1 — Inferior A"</label>
+      <select id="cfDia1">${SEMANA_NOMES.map((n,i)=>`<option value="${i}" ${i===(state.config.dia1??1)?'selected':''}>${n}</option>`).join('')}</select></div>
+    <button class="btn" onclick="salvarConfig()">Salvar</button>
+    <hr>
+    <div class="field"><label>Backup dos dados</label>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <button class="btn small" onclick="baixarBackup()">⬇ Baixar arquivo</button>
+        <label class="btn small" style="margin:0">⬆ Restaurar arquivo<input type="file" accept=".json,application/json" style="display:none" onchange="restaurarArquivo(this)"></label>
+        <button class="btn small" onclick="exportar()">Copiar texto</button>
+        <button class="btn small" onclick="importarUI()">Colar texto</button>
+      </div>
+      <textarea id="cfIo" rows="3" style="width:100%;margin-top:8px" placeholder="Backup aparece/cola aqui"></textarea></div>
+    <hr>
+    <button class="btn small" style="color:var(--bad)" onclick="zerar(this)">Apagar todos os dados</button>
+  </div>`;
+};
+window.fecharOverlay = ()=>{ $('#overlay').hidden=true; };
+window.salvarConfig = ()=>{
+  state.config.startDate = $('#cfData').value || state.config.startDate;
+  state.config.dia1 = +$('#cfDia1').value;
+  save(); fecharOverlay(); render();
+};
+const armado = {};
+function armar(key, btn, txt){
+  if(armado[key]){ armado[key]=false; return true; }
+  armado[key]=true;
+  const orig = btn.textContent;
+  btn.textContent = txt;
+  setTimeout(()=>{ armado[key]=false; if(document.body.contains(btn)) btn.textContent=orig; }, 4500);
+  return false;
+}
+window.toggleFase3 = btn=>{
+  if(!state.config.fase3 && !armar('fase3', btn, '⚠ Fui liberado por ortopedista/fisio — tocar de novo')) return;
+  state.config.fase3 = !state.config.fase3; save(); openConfig(); render();
+};
+window.exportar = ()=>{
+  const t = JSON.stringify(state);
+  $('#cfIo').value = t;
+  if(navigator.clipboard) navigator.clipboard.writeText(t).catch(()=>{});
+  $('#cfIo').select();
+};
+window.importarUI = ()=>{
+  try{
+    const s = JSON.parse($('#cfIo').value);
+    if(!s || typeof s!=='object' || !s.config) throw 0;
+    Object.assign(state, s); save(); fecharOverlay(); render();
+  }catch(e){
+    const io = $('#cfIo');
+    io.value=''; io.placeholder='Backup inválido — cole o texto exato copiado antes.';
+    io.classList.add('inval'); setTimeout(()=>io.classList.remove('inval'),1600);
+  }
+};
+window.zerar = btn=>{
+  if(!armar('zerar', btn, '⚠ Tocar de novo pra apagar TUDO (sem desfazer)')) return;
+  localStorage.removeItem(KEY); location.reload();
+};
+window.baixarBackup = ()=>{
+  const blob = new Blob([JSON.stringify(state)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'plano-fit-backup-' + hoje() + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+};
+window.restaurarArquivo = inp=>{
+  const f = inp.files && inp.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const s = JSON.parse(r.result);
+      if(!s || typeof s!=='object' || !s.config) throw 0;
+      Object.assign(state, s); save(); fecharOverlay(); render();
+    }catch(e){
+      const io = $('#cfIo');
+      if(io){ io.value=''; io.placeholder='Arquivo inválido — use um backup baixado por este app.'; io.classList.add('inval'); setTimeout(()=>io.classList.remove('inval'),1600); }
+    }
+  };
+  r.readAsText(f);
+};
+
+$('#overlay').addEventListener('click', e=>{ if(e.target.id==='overlay' && state.config.startDate) fecharOverlay(); });
+
+/* ================= INIT ================= */
+if(navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(()=>{}); }
+if('serviceWorker' in navigator && location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+if(!DB){ document.getElementById('view').innerHTML = '<div class="card">Erro: dados do plano não carregados.</div>'; }
+else{ DB.dias.sort((a,b)=>a.dia-b.dia); render(); }
+</script>
+</body>
+</html>
